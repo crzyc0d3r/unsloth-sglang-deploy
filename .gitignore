@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+
+# training / export artifacts (large)
+outputs/
+lora_adapters/
+merged_16bit/
+merged_mxfp4/
+*.safetensors
+*.bin
+*.gguf
+wandb/
+unsloth_compiled_cache/
+.ipynb_checkpoints/

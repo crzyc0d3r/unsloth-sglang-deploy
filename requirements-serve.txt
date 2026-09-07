@@ -1,0 +1,4 @@
+# Serving (GPU pod). Kept separate because SGLang pins its own CUDA kernels
+# and is only needed on the machine that runs serve.sh.
+# gpt-oss support landed in SGLang 0.5; see https://github.com/sgl-project/sglang
+sglang[all]>=0.5.0
