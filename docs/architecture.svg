@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1105" height="1134" viewBox="0 0 1105 1134" role="img" aria-labelledby="title description">
+  <title id="title">Fine-tuning and serving gpt-oss with Unsloth and SGLang · Architecture and data flow</title>
+  <desc id="description">unsloth/gpt-oss-20b frozen, 4-bit → LoRA adapters q,k,v,o,gate,up,down. chat dataset HuggingFaceH4/Multilingual-Thinking → train.py SFTTrainer (render_chat via chat template). LoRA adapters q,k,v,o,gate,up,down → train.py SFTTrainer. train.py SFTTrainer → lora_adapters/ (save_pretrained). lora_adapters/ → export.py save_pretrained_merged. export.py save_pretrained_merged → merged_16bit/ (or mxfp4). merged_16bit/ (or mxfp4) → serve.sh python -m sglang.launch_server :30002/v1. client.py openai.OpenAI(base_url) ↔ serve.sh python -m sglang.launch_server :30002/v1 (chat.completions).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-join" class="glyph"><circle cx="10" cy="8" r="5"/><circle cx="24" cy="40" r="5"/><circle cx="38" cy="8" r="5"/><path d="M10 13c0 12 14 7 14 22m14-22c0 12-14 7-14 22"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-send" class="glyph"><path d="M3 20 44 5 30 44l-9-16ZM21 28 44 5M21 28l-4 12 9-5"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="1103" height="1132" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="8" width="735" height="1066" rx="17"/>
+    <g class="gray"><path d="M156,146.28 C156,156.52 156,167.8 156,178.68" class="edge-bg"/><path d="M156,146.28 C156,156.52 156,167.8 156,178.68" class="edge"/><polygon class="arrow" points="159.61,178.38 156,188.68 152.4,178.38"/></g>
+    <g class="gray"><path d="M517,269.08 C517,295.28 517,330.72 517,359.63" class="edge-bg"/><path d="M517,269.08 C517,295.28 517,330.72 517,359.63" class="edge"/><polygon class="arrow" points="520.61,359.41 517,369.71 513.4,359.41"/></g>
+    <g class="gray"><path d="M231.24,269.3 C288.82,297.86 368.38,337.3 428.93,367.33" class="edge-bg"/><path d="M231.24,269.3 C288.82,297.86 368.38,337.3 428.93,367.33" class="edge"/><polygon class="arrow" points="430.4,364.03 438.02,371.84 427.19,370.49"/></g>
+    <g class="gray"><path d="M519.9,450.28 C521.53,471.16 523.58,497.41 525.32,519.73" class="edge-bg"/><path d="M519.9,450.28 C521.53,471.16 523.58,497.41 525.32,519.73" class="edge"/><polygon class="arrow" points="528.9,519.26 526.1,529.81 521.71,519.82"/></g>
+    <g class="gray"><path d="M541.77,602.21 C545.77,612.6 550.28,624.31 554.62,635.61" class="edge-bg"/><path d="M541.77,602.21 C545.77,612.6 550.28,624.31 554.62,635.61" class="edge"/><polygon class="arrow" points="557.86,634 558.2,644.91 551.13,636.59"/></g>
+    <g class="gray"><path d="M576.47,725.29 C577.14,735.53 577.89,746.81 578.61,757.68" class="edge-bg"/><path d="M576.47,725.29 C577.14,735.53 577.89,746.81 578.61,757.68" class="edge"/><polygon class="arrow" points="582.19,757.18 579.27,767.7 574.99,757.66"/></g>
+    <g class="gray"><path d="M583.02,848.07 C583.58,868.21 584.29,893.86 584.95,917.91" class="edge-bg"/><path d="M583.02,848.07 C583.58,868.21 584.29,893.86 584.95,917.91" class="edge"/><polygon class="arrow" points="588.55,917.5 585.23,927.89 581.34,917.7"/></g>
+    <g class="gray"><path d="M829.56,855.23 C792.54,876.1 747.57,901.46 706.44,924.65" class="edge-bg"/><path d="M829.56,855.23 C792.54,876.1 747.57,901.46 706.44,924.65" class="edge"/><polygon class="arrow" points="708.27,927.76 697.53,929.68 704.73,921.48"/><polygon class="arrow" points="827.71,852.14 838.45,850.22 831.25,858.42"/></g>
+    <rect fill="var(--cluster)" x="189.5" y="12" width="372" height="34" rx="8"/><text x="375.5" y="34.6" class="head">GPU pod (RunPod or any CUDA machine)</text>
+    <g class="ink"><rect class="node" x="28" y="69.99" width="256" height="76" rx="14"/><circle class="well" cx="59" cy="107.99" r="20"/><use xlink:href="#i-doc" transform="translate(45.8,94.79) scale(.55)"/><text x="177" y="102.49" class="main">unsloth/gpt-oss-20b</text><text x="177" y="125.49" class="sub">frozen, 4-bit</text></g>
+    <g class="violet"><rect class="node" x="27.5" y="193" width="257" height="76" rx="14"/><circle class="well" cx="58.5" cy="231" r="20"/><use xlink:href="#i-shield" transform="translate(45.3,217.8) scale(.55)"/><text x="177" y="225.5" class="main">LoRA adapters</text><text x="177" y="248.5" class="sub">q,k,v,o,gate,up,down</text></g>
+    <g class="ink"><rect class="node" x="311" y="193" width="412" height="76" rx="14"/><circle class="well" cx="342" cy="231" r="20"/><use xlink:href="#i-grid" transform="translate(328.8,217.8) scale(.55)"/><text x="538" y="225.5" class="main">chat dataset</text><text x="538" y="248.5" class="sub">HuggingFaceH4/Multilingual-Thinking</text></g>
+    <g class="violet"><rect class="node" x="433" y="374" width="168" height="76" rx="14"/><circle class="well" cx="464" cy="412" r="20"/><use xlink:href="#i-tune" transform="translate(450.8,398.8) scale(.55)"/><text x="538" y="406.5" class="main">train.py</text><text x="538" y="429.5" class="sub">SFTTrainer</text></g>
+    <g class="violet"><rect class="node" x="428.5" y="534" width="201" height="68" rx="14"/><circle class="well" cx="459.5" cy="568" r="20"/><use xlink:href="#i-chip" transform="translate(446.3,554.8) scale(.55)"/><text x="550" y="574" class="main">lora_adapters/</text></g>
+    <g class="violet"><rect class="node" x="429.5" y="649" width="289" height="76" rx="14"/><circle class="well" cx="460.5" cy="687" r="20"/><use xlink:href="#i-loop" transform="translate(447.3,673.8) scale(.55)"/><text x="595" y="681.5" class="main">export.py</text><text x="595" y="704.5" class="sub">save_pretrained_merged</text></g>
+    <g class="green"><rect class="node" x="481" y="772" width="202" height="76" rx="14"/><circle class="well" cx="512" cy="810" r="20"/><use xlink:href="#i-join" transform="translate(498.8,796.8) scale(.55)"/><text x="603" y="804.5" class="main">merged_16bit/</text><text x="603" y="827.5" class="sub">(or mxfp4)</text></g>
+    <g class="ink"><rect class="node" x="459" y="932" width="256" height="122" rx="14"/><circle class="well" cx="490" cy="993" r="20"/><use xlink:href="#i-code" transform="translate(476.8,979.8) scale(.55)"/><text x="608" y="964.5" class="main">serve.sh</text><text x="608" y="987.5" class="sub">python -m</text><text x="608" y="1010.5" class="sub">sglang.launch_server</text><text x="608" y="1033.5" class="sub">:30002/v1</text></g>
+    <g class="ink"><rect class="node" x="763" y="772" width="290" height="76" rx="14"/><circle class="well" cx="794" cy="810" r="20"/><use xlink:href="#i-send" transform="translate(780.8,796.8) scale(.55)"/><text x="929" y="804.5" class="main">client.py</text><text x="929" y="827.5" class="sub">openai.OpenAI(base_url)</text></g>
+    <g class="gray"><rect class="pill" x="521" y="296" width="140" height="51" rx="10"/><text x="591" y="316.6" class="badge">render_chat via</text><text x="591" y="337.6" class="badge">chat template</text></g>
+    <g class="gray"><rect class="pill" x="528.43" y="477" width="144" height="30" rx="10"/><text x="600.43" y="497.6" class="badge">save_pretrained</text></g>
+    <g class="gray"><rect class="pill" x="799.01" y="875" width="155" height="30" rx="10"/><text x="876.51" y="895.6" class="badge">chat.completions</text></g>
+  </g>
+</svg>
