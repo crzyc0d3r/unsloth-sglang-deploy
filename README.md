@@ -1,4 +1,4 @@
-# unsloth-sglang-deploy
+# Fine-tuning and serving gpt-oss with Unsloth and SGLang
 
 Take [gpt-oss-20B](https://github.com/openai/gpt-oss) from fine-tuning to a
 live inference endpoint on one rented GPU: LoRA fine-tune it with
@@ -28,33 +28,20 @@ uses [RunPod](https://www.runpod.io/); any CUDA box works).
 
 ## Architecture / data flow
 
-```mermaid
-flowchart LR
-    subgraph POD["GPU pod (RunPod or any CUDA machine)"]
-        direction LR
-        B["unsloth/gpt-oss-20b<br/>frozen, 4-bit"] --> L["LoRA adapters<br/>q,k,v,o,gate,up,down"]
-        D["chat dataset<br/>HuggingFaceH4/Multilingual-Thinking"] -->|"render_chat via<br/>chat template"| T
-        L --> T["train.py<br/>SFTTrainer"]
-        T -->|"save_pretrained"| A["lora_adapters/"]
-        A --> E["export.py<br/>save_pretrained_merged"]
-        E --> M["merged_16bit/<br/>(or mxfp4)"]
-        M --> S["serve.sh<br/>python -m sglang.launch_server<br/>:30002/v1"]
-    end
-    C["client.py<br/>openai.OpenAI(base_url)"] <-->|"chat.completions"| S
-```
+![Fine-tuning and serving gpt-oss with Unsloth and SGLang · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
 | File | Responsibility |
 |---|---|
-| `config.py` | Single source of truth for every knob: model id, sequence length, LoRA rank/alpha/targets, dataset, trainer hyper-parameters, export directories/method, server host/port/model name. Environment variables (`MODEL_NAME`, `MAX_STEPS`, `SGLANG_PORT`, ...) override defaults. |
-| `pod_setup.sh` | One-time dependency install inside a fresh pod (`--serve` also installs SGLang) and a CUDA sanity print. |
-| `train.py` | Stages 3-5. `load_base_model` → `attach_lora` → `build_dataset` (`standardize_sharegpt` + `render_chat`) → `build_trainer` → train → save adapters + `train_summary.json`. Ends with a short generation so you can eyeball the tuned model. Pure helpers (`render_chat`, `summarize_losses`) have no GPU dependency. |
-| `export.py` | Stage 6. Re-attaches the adapters and writes a merged checkpoint with `--method merged_16bit` (portable bf16), `mxfp4` (compact) or `lora` (adapters only). |
-| `serve.sh` | Stage 7. Launches SGLang with `--served-model-name`, port 30002, optional tensor parallelism (`TP_SIZE`). |
-| `client.py` | Stage 8. Discovers the served model id from `/v1/models`, sends a chat completion (optionally streamed), prints the answer. Works against any OpenAI-compatible server. |
-| `tests/test_pipeline.py` | CPU-only checks: chat rendering, loss summary, config invariants, export argument handling, and the client flow against an in-process mock of SGLang's `/v1/models` and `/v1/chat/completions` (plain + SSE streaming). |
-| `requirements.txt` / `requirements-serve.txt` | Training/client deps vs. the SGLang serving stack (kept apart because SGLang pins its own CUDA kernels). |
+| [`config.py`](config.py) | Single source of truth for every knob: model id, sequence length, LoRA rank/alpha/targets, dataset, trainer hyper-parameters, export directories/method, server host/port/model name. Environment variables (`MODEL_NAME`, `MAX_STEPS`, `SGLANG_PORT`, ...) override defaults. |
+| [`pod_setup.sh`](pod_setup.sh) | One-time dependency install inside a fresh pod (`--serve` also installs SGLang) and a CUDA sanity print. |
+| [`train.py`](train.py) | Stages 3-5. `load_base_model` → `attach_lora` → `build_dataset` (`standardize_sharegpt` + `render_chat`) → `build_trainer` → train → save adapters + `train_summary.json`. Ends with a short generation so you can eyeball the tuned model. Pure helpers (`render_chat`, `summarize_losses`) have no GPU dependency. |
+| [`export.py`](export.py) | Stage 6. Re-attaches the adapters and writes a merged checkpoint with `--method merged_16bit` (portable bf16), `mxfp4` (compact) or `lora` (adapters only). |
+| [`serve.sh`](serve.sh) | Stage 7. Launches SGLang with `--served-model-name`, port 30002, optional tensor parallelism (`TP_SIZE`). |
+| [`client.py`](client.py) | Stage 8. Discovers the served model id from `/v1/models`, sends a chat completion (optionally streamed), prints the answer. Works against any OpenAI-compatible server. |
+| [`tests/test_pipeline.py`](tests/test_pipeline.py) | CPU-only checks: chat rendering, loss summary, config invariants, export argument handling, and the client flow against an in-process mock of SGLang's `/v1/models` and `/v1/chat/completions` (plain + SSE streaming). |
+| [`requirements.txt`](requirements.txt) / `requirements-serve.txt` | Training/client deps vs. the SGLang serving stack (kept apart because SGLang pins its own CUDA kernels). |
 
 How the pieces fit: `config.py` is imported by every script; `train.py`
 produces `lora_adapters/`, which `export.py` turns into `merged_16bit/`, which
